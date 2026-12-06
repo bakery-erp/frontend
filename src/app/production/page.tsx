@@ -124,22 +124,18 @@ export default function ProductionPage() {
 
       setTimeout(() => {
         if (targetId) {
-          const el = document.getElementById(`batch-${targetId}`);
-          if (el) {
-            el.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
-            return;
+          const els = document.querySelectorAll(`[data-batch-id="${targetId}"]`);
+          for (const el of Array.from(els)) {
+            if (el instanceof HTMLElement && el.offsetParent !== null) {
+              el.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
+              return;
+            }
           }
         }
         window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-      }, 100);
+      }, 150);
     }
   }, [accumulatedBatches]);
-
-  useEffect(() => {
-    if (!highlightedBatchId) return;
-    const timer = setTimeout(() => setHighlightedBatchId(null), 10000);
-    return () => clearTimeout(timer);
-  }, [highlightedBatchId]);
 
   const ethNow = useMemo(() => new Date(Date.now() + 3 * 3600 * 1000), []);
   const todayYmd = useMemo(() => ethNow.toISOString().slice(0, 10), [ethNow]);
@@ -736,7 +732,7 @@ export default function ProductionPage() {
             return (
               <div
                 key={batch.id}
-                id={`batch-${batch.id}`}
+                data-batch-id={batch.id}
                 className={`bg-white rounded-2xl border p-3.5 xs:p-4 shadow-xs space-y-3 overflow-hidden transition-all ${
                   highlightedBatchId === batch.id
                     ? "ring-2 ring-amber-500 border-amber-500"
@@ -1047,7 +1043,7 @@ export default function ProductionPage() {
               return (
               <TableRow
                 key={batch.id}
-                id={`batch-${batch.id}`}
+                data-batch-id={batch.id}
                 onClick={() => navigateToBatch(batch.id)}
                 className={`hover:bg-[#FAF8F5]/80 transition-colors cursor-pointer ${
                   highlightedBatchId === batch.id
