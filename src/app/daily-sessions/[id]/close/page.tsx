@@ -1725,8 +1725,24 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
                 </Button>
               )}
 
-              {/* Submit for Owner Approval (Admin & Owner when session is OPEN) */}
-              {session.status === "OPEN" && (
+              {/* Closing window notice on Day 1 */}
+              {(() => {
+                const todayEtYmd = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+                const sessionEndYmd = new Date((session as any).endDate || session.date).toISOString().slice(0, 10);
+                if (todayEtYmd < sessionEndYmd && session.status !== "CLOSED") {
+                  return (
+                    <div className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                      Closing opens on {sessionEndYmd}. You can save a draft today.
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
+              {/* Submit for Owner Approval (Admin & Owner when session is OPEN and 2-day window reached) */}
+              {session.status === "OPEN" &&
+                new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) >=
+                  new Date((session as any).endDate || session.date).toISOString().slice(0, 10) && (
                 <Button
                   onClick={handleSubmitClose}
                   loading={isSubmitting}
@@ -1738,7 +1754,10 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
               )}
 
               {/* Owner Finalize & Approve */}
-              {isOwner && session.status !== "CLOSED" && (
+              {isOwner &&
+                session.status !== "CLOSED" &&
+                new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) >=
+                  new Date((session as any).endDate || session.date).toISOString().slice(0, 10) && (
                 <Button
                   onClick={handleFinalizeApprove}
                   loading={isSubmitting}
