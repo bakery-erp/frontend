@@ -63,12 +63,44 @@ export default function ProductionPage() {
   const isGlobalAdmin = user?.role === "ADMIN" || user?.role === "OWNER";
   const queryClient = useQueryClient();
 
-  const [filterTab, setFilterTab] = useState<"ALL" | "TODAY" | "UNSEEN" | "FLAGGED">("ALL");
-  const [workerTab, setWorkerTab] = useState<"TODAY" | "YESTERDAY">("TODAY");
-  const [shiftFilter, setShiftFilter] = useState<"ALL" | "DAY" | "NIGHT">("ALL");
-  const [roleFilter, setRoleFilter] = useState<"ALL" | "BAKER" | "CAKE_WORKER" | "SAMBUSA_WORKER">("ALL");
+  const [savedState] = useState<{
+    filterTab?: "ALL" | "TODAY" | "UNSEEN" | "FLAGGED";
+    workerTab?: "TODAY" | "YESTERDAY";
+    shiftFilter?: "ALL" | "DAY" | "NIGHT";
+    roleFilter?: "ALL" | "BAKER" | "CAKE_WORKER" | "SAMBUSA_WORKER";
+    scrollY?: number;
+  } | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = sessionStorage.getItem("production_list_state");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [filterTab, setFilterTab] = useState<"ALL" | "TODAY" | "UNSEEN" | "FLAGGED">(savedState?.filterTab || "ALL");
+  const [workerTab, setWorkerTab] = useState<"TODAY" | "YESTERDAY">(savedState?.workerTab || "TODAY");
+  const [shiftFilter, setShiftFilter] = useState<"ALL" | "DAY" | "NIGHT">(savedState?.shiftFilter || "ALL");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | "BAKER" | "CAKE_WORKER" | "SAMBUSA_WORKER">(savedState?.roleFilter || "ALL");
+  const pendingScrollYRef = useRef<number | null>(savedState?.scrollY ?? null);
   const [page, setPage] = useState<number>(1);
   const [accumulatedBatches, setAccumulatedBatches] = useState<ProductionBatch[]>([]);
+
+  useEffect(() => {
+    if (pendingScrollYRef.current !== null && accumulatedBatches.length > 0) {
+      const y = pendingScrollYRef.current;
+      pendingScrollYRef.current = null;
+      try {
+        sessionStorage.removeItem("production_list_state");
+      } catch {
+        // ignore
+      }
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+      });
+    }
+  }, [accumulatedBatches.length]);
 
   const ethNow = useMemo(() => new Date(Date.now() + 3 * 3600 * 1000), []);
   const todayYmd = useMemo(() => ethNow.toISOString().slice(0, 10), [ethNow]);
@@ -86,6 +118,20 @@ export default function ProductionPage() {
   const navigateToBatch = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (navigatingBatchId) return;
+    try {
+      sessionStorage.setItem(
+        "production_list_state",
+        JSON.stringify({
+          filterTab,
+          workerTab,
+          shiftFilter,
+          roleFilter,
+          scrollY: window.scrollY,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
     setNavigatingBatchId(id);
     router.push(`/production/${id}`);
   };
