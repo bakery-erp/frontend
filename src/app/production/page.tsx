@@ -105,10 +105,15 @@ export default function ProductionPage() {
       pendingLastBatchIdRef.current = null;
       pendingNextBatchIdRef.current = null;
 
+      let targetId: string | null = null;
       if (lastId && accumulatedBatches.some((b) => b.id === lastId)) {
-        setHighlightedBatchId(lastId);
+        targetId = lastId;
       } else if (nextId && accumulatedBatches.some((b) => b.id === nextId)) {
-        setHighlightedBatchId(nextId);
+        targetId = nextId;
+      }
+
+      if (targetId) {
+        setHighlightedBatchId(targetId);
       }
 
       try {
@@ -116,15 +121,23 @@ export default function ProductionPage() {
       } catch {
         // ignore
       }
-      requestAnimationFrame(() => {
+
+      setTimeout(() => {
+        if (targetId) {
+          const el = document.getElementById(`batch-${targetId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
+            return;
+          }
+        }
         window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-      });
+      }, 100);
     }
   }, [accumulatedBatches]);
 
   useEffect(() => {
     if (!highlightedBatchId) return;
-    const timer = setTimeout(() => setHighlightedBatchId(null), 4000);
+    const timer = setTimeout(() => setHighlightedBatchId(null), 10000);
     return () => clearTimeout(timer);
   }, [highlightedBatchId]);
 
@@ -723,6 +736,7 @@ export default function ProductionPage() {
             return (
               <div
                 key={batch.id}
+                id={`batch-${batch.id}`}
                 className={`bg-white rounded-2xl border p-3.5 xs:p-4 shadow-xs space-y-3 overflow-hidden transition-all ${
                   highlightedBatchId === batch.id
                     ? "ring-2 ring-amber-500 border-amber-500"
@@ -1033,6 +1047,7 @@ export default function ProductionPage() {
               return (
               <TableRow
                 key={batch.id}
+                id={`batch-${batch.id}`}
                 onClick={() => navigateToBatch(batch.id)}
                 className={`hover:bg-[#FAF8F5]/80 transition-colors cursor-pointer ${
                   highlightedBatchId === batch.id
