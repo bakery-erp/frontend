@@ -69,6 +69,9 @@ export default function ProductionPage() {
     shiftFilter?: "ALL" | "DAY" | "NIGHT";
     roleFilter?: "ALL" | "BAKER" | "CAKE_WORKER" | "SAMBUSA_WORKER";
     scrollY?: number;
+    loadedCount?: number;
+    lastBatchId?: string;
+    nextBatchId?: string | null;
   } | null>(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -84,6 +87,10 @@ export default function ProductionPage() {
   const [shiftFilter, setShiftFilter] = useState<"ALL" | "DAY" | "NIGHT">(savedState?.shiftFilter || "ALL");
   const [roleFilter, setRoleFilter] = useState<"ALL" | "BAKER" | "CAKE_WORKER" | "SAMBUSA_WORKER">(savedState?.roleFilter || "ALL");
   const pendingScrollYRef = useRef<number | null>(savedState?.scrollY ?? null);
+  const restoreLimitRef = useRef<number | null>(savedState?.loadedCount ?? null);
+  const pendingLastBatchIdRef = useRef<string | null>(savedState?.lastBatchId ?? null);
+  const pendingNextBatchIdRef = useRef<string | null>(savedState?.nextBatchId ?? null);
+  const [highlightedBatchId, setHighlightedBatchId] = useState<string | null>(null);
   const [page, setPage] = useState<number>(1);
   const [accumulatedBatches, setAccumulatedBatches] = useState<ProductionBatch[]>([]);
 
@@ -91,6 +98,19 @@ export default function ProductionPage() {
     if (pendingScrollYRef.current !== null && accumulatedBatches.length > 0) {
       const y = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
+      restoreLimitRef.current = null;
+
+      const lastId = pendingLastBatchIdRef.current;
+      const nextId = pendingNextBatchIdRef.current;
+      pendingLastBatchIdRef.current = null;
+      pendingNextBatchIdRef.current = null;
+
+      if (lastId && accumulatedBatches.some((b) => b.id === lastId)) {
+        setHighlightedBatchId(lastId);
+      } else if (nextId && accumulatedBatches.some((b) => b.id === nextId)) {
+        setHighlightedBatchId(nextId);
+      }
+
       try {
         sessionStorage.removeItem("production_list_state");
       } catch {
@@ -100,7 +120,13 @@ export default function ProductionPage() {
         window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
       });
     }
-  }, [accumulatedBatches.length]);
+  }, [accumulatedBatches]);
+
+  useEffect(() => {
+    if (!highlightedBatchId) return;
+    const timer = setTimeout(() => setHighlightedBatchId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [highlightedBatchId]);
 
   const ethNow = useMemo(() => new Date(Date.now() + 3 * 3600 * 1000), []);
   const todayYmd = useMemo(() => ethNow.toISOString().slice(0, 10), [ethNow]);
@@ -119,6 +145,8 @@ export default function ProductionPage() {
     if (e) e.stopPropagation();
     if (navigatingBatchId) return;
     try {
+      const idx = accumulatedBatches.findIndex((b) => b.id === id);
+      const nextBatchId = idx >= 0 && idx + 1 < accumulatedBatches.length ? accumulatedBatches[idx + 1].id : null;
       sessionStorage.setItem(
         "production_list_state",
         JSON.stringify({
@@ -127,6 +155,9 @@ export default function ProductionPage() {
           shiftFilter,
           roleFilter,
           scrollY: window.scrollY,
+          loadedCount: accumulatedBatches.length,
+          lastBatchId: id,
+          nextBatchId,
         })
       );
     } catch {
@@ -201,7 +232,8 @@ export default function ProductionPage() {
     const params = new URLSearchParams();
     if (selectedBranchId) params.append("branchId", selectedBranchId);
     params.append("page", String(page));
-    params.append("limit", "10");
+    const fetchLimit = page === 1 && restoreLimitRef.current && restoreLimitRef.current > 10 ? restoreLimitRef.current : 10;
+    params.append("limit", String(fetchLimit));
 
     if (isGlobalAdmin) {
       if (filterTab === "TODAY") params.append("date", todayYmd);
@@ -691,8 +723,10 @@ export default function ProductionPage() {
             return (
               <div
                 key={batch.id}
-                className={`bg-white rounded-2xl border p-3.5 xs:p-4 shadow-xs space-y-3 overflow-hidden ${
-                  user?.role === "OWNER" && !isBatchSeenByMe(batch)
+                className={`bg-white rounded-2xl border p-3.5 xs:p-4 shadow-xs space-y-3 overflow-hidden transition-all ${
+                  highlightedBatchId === batch.id
+                    ? "ring-2 ring-amber-500 border-amber-500"
+                    : user?.role === "OWNER" && !isBatchSeenByMe(batch)
                     ? "border-sky-300 ring-1 ring-sky-100"
                     : user?.role === "OWNER" && batch.isFlagged
                     ? "border-rose-300 ring-1 ring-rose-100"
@@ -1001,7 +1035,9 @@ export default function ProductionPage() {
                 key={batch.id}
                 onClick={() => navigateToBatch(batch.id)}
                 className={`hover:bg-[#FAF8F5]/80 transition-colors cursor-pointer ${
-                  user?.role === "OWNER" && !isBatchSeenByMe(batch)
+                  highlightedBatchId === batch.id
+                    ? "ring-2 ring-inset ring-amber-500 bg-amber-50/40"
+                    : user?.role === "OWNER" && !isBatchSeenByMe(batch)
                     ? "bg-sky-50/40"
                     : user?.role === "OWNER" && batch.isFlagged
                     ? "bg-rose-50/30"
