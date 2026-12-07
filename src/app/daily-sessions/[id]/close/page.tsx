@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Save, CheckCircle2, AlertTriangle, Plus, Trash2, Banknote, Smartphone, CreditCard, DollarSign, PackageCheck, ShoppingCart, Tag, RefreshCw, Eye, Edit3, FileText, X, Check, Lock, RotateCcw } from "lucide-react";
+import { ArrowLeft, ChevronDown, Save, CheckCircle2, AlertTriangle, Plus, Trash2, Banknote, Smartphone, CreditCard, DollarSign, PackageCheck, ShoppingCart, Tag, RefreshCw, Eye, Edit3, FileText, X, Check, Lock, RotateCcw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailSkeleton, KpiCardsSkeleton, TableSkeleton } from "@/components/ui/skeletons";
@@ -150,6 +150,8 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
   const [exchangeLogs, setExchangeLogs] = useState<string>("");
   const [leftovers, setLeftovers] = useState<Record<string, { quantityRemaining: number | string; damagedQuantity: number | string; damageReason: string }>>({});
   const [expenseList, setExpenseList] = useState<ExpenseItem[]>([]);
+  const [openSection, setOpenSection] = useState<"production" | "expenses" | "resale" | null>(null);
+  const [leftoverStep, setLeftoverStep] = useState<number>(0);
 
   // Resells Inline Form State (No annoying popup modal)
   const [isResellFormOpen, setIsResellFormOpen] = useState(false);
@@ -715,7 +717,11 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
       <div className="space-y-6">
         {/* Section 1: Detailed Daily Production & Resell Breakdown */}
         <div className="bg-white border border-[#EDE4D5] rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <button
+            type="button"
+            onClick={() => setOpenSection((prev) => (prev === "production" ? null : "production"))}
+            className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+          >
             <div>
               <h2 className="text-base sm:text-lg font-extrabold text-[#2C1B10] flex items-center gap-2">
                 <PackageCheck className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -732,10 +738,13 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
               <span className="text-xs font-bold px-3 py-1 bg-indigo-50 text-indigo-800 rounded-full border border-indigo-200">
                 {supplierDeliveries.reduce((acc, d) => acc + d.quantityReceived, 0)} {t("sessions.resellPcsDelivered") || "Resell Pcs Delivered"}
               </span>
+              <ChevronDown className={`w-5 h-5 text-[#8C7361] transition-transform ${openSection === "production" ? "rotate-180" : ""}`} />
             </div>
-          </div>
+          </button>
 
-          {productionSummary.length === 0 && supplierDeliveries.length === 0 ? (
+          {openSection === "production" && (
+            <div className="mt-4">
+              {productionSummary.length === 0 && supplierDeliveries.length === 0 ? (
             <div className="text-center py-6 border border-dashed border-[#EDE4D5] rounded-xl text-xs text-[#8C7361]">
               {t("sessions.noBatchesOrDeliveries") || "No production batches or resell deliveries recorded for this session date yet."}
             </div>
@@ -774,6 +783,8 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
                   </div>
                 </div>
               ))}
+            </div>
+          )}
             </div>
           )}
         </div>
@@ -917,25 +928,41 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
 
         {/* Section 3: Session Expenses & Loans List */}
         <div className="bg-white border border-[#EDE4D5] rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#2C1B10] flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#E87A18] shrink-0" />
-                <span>{t("sessions.sessionExpensesAndStaffLoans") || "Session Expenses & Staff Loans"}</span>
-              </h2>
-              <p className="text-xs text-[#8C7361] mt-0.5">
-                {t("sessions.sessionExpensesDesc") || "List all expenses paid during this shift (including staff loans, transport, raw material purchases, etc.)"}
-              </p>
-            </div>
-            <Button
-              onClick={handleAddExpenseRow}
-              disabled={isViewOnly}
-              size="sm"
-              className="bg-[#4A2E1B] text-white hover:bg-[#3D2314] text-xs font-bold rounded-xl disabled:opacity-50 w-full sm:w-auto h-9"
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setOpenSection((prev) => (prev === "expenses" ? null : "expenses"))}
+              className="flex-1 text-left flex items-center justify-between gap-2"
             >
-              <Plus className="w-4 h-4 mr-1" /> {t("expenses.addExpense") || "Add Expense Item"}
-            </Button>
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-[#2C1B10] flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#E87A18] shrink-0" />
+                  <span>{t("sessions.sessionExpensesAndStaffLoans") || "Session Expenses & Staff Loans"}</span>
+                </h2>
+                <p className="text-xs text-[#8C7361] mt-0.5">
+                  {t("sessions.sessionExpensesDesc") || "List all expenses paid during this shift (including staff loans, transport, raw material purchases, etc.)"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-bold px-2.5 py-1 bg-rose-50 text-rose-700 rounded-full border border-rose-200 font-mono">
+                  {totalExpenseSum.toFixed(2)} ETB
+                </span>
+                <ChevronDown className={`w-5 h-5 text-[#8C7361] transition-transform ${openSection === "expenses" ? "rotate-180" : ""}`} />
+              </div>
+            </button>
+            {openSection === "expenses" && (
+              <Button
+                onClick={handleAddExpenseRow}
+                disabled={isViewOnly}
+                size="sm"
+                className="bg-[#4A2E1B] text-white hover:bg-[#3D2314] text-xs font-bold rounded-xl disabled:opacity-50 w-full sm:w-auto h-9"
+              >
+                <Plus className="w-4 h-4 mr-1" /> {t("expenses.addExpense") || "Add Expense Item"}
+              </Button>
+            )}
           </div>
+          {openSection === "expenses" && (
+            <div className="mt-4">
 
           {expenseList.length === 0 ? (
             <div className="text-center py-6 border border-dashed border-[#EDE4D5] rounded-xl text-xs text-[#8C7361]">
@@ -1072,30 +1099,45 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
               {t("sessions.totalSessionExpenses") || "Total Session Expenses:"} <strong className="text-rose-600 font-mono text-sm ml-1">{totalExpenseSum.toFixed(2)} ETB</strong>
             </span>
           </div>
+            </div>
+          )}
         </div>
 
         {/* Section 4: Resells & Supplier Purchases (Session-Based) */}
         <div className="bg-white border border-[#EDE4D5] rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#2C1B10] flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-indigo-600 shrink-0" />
-                <span>{t("sessions.resellProductsAndDeliveries") || "Resell Products & Supplier Deliveries"}</span>
-              </h2>
-              <p className="text-xs text-[#8C7361] mt-0.5">
-                {t("sessions.resellProductsDesc") || "External products purchased for resell (drinks, snacks, milk, water) during this session."}
-              </p>
-            </div>
-            <Button
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <button
               type="button"
-              onClick={handleToggleResellForm}
-              size="sm"
-              className={`text-xs font-bold rounded-xl w-full sm:w-auto h-9 transition-all ${
-                isResellFormOpen
-                  ? "bg-[#FAF6F0] text-[#4A2E1B] border border-[#EDE4D5] hover:bg-[#F4ECE1]"
-                  : "bg-indigo-700 text-white hover:bg-indigo-800 shadow-xs"
-              }`}
+              onClick={() => setOpenSection((prev) => (prev === "resale" ? null : "resale"))}
+              className="flex-1 text-left flex items-center justify-between gap-2"
             >
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-[#2C1B10] flex items-center gap-2">
+                  <ShoppingCart className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <span>{t("sessions.resellProductsAndDeliveries") || "Resell Products & Supplier Deliveries"}</span>
+                </h2>
+                <p className="text-xs text-[#8C7361] mt-0.5">
+                  {t("sessions.resellProductsDesc") || "External products purchased for resell (drinks, snacks, milk, water) during this session."}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-bold px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-200">
+                  {supplierDeliveries.length} {t("sessions.deliveries") || "Deliveries"}
+                </span>
+                <ChevronDown className={`w-5 h-5 text-[#8C7361] transition-transform ${openSection === "resale" ? "rotate-180" : ""}`} />
+              </div>
+            </button>
+            {openSection === "resale" && (
+              <Button
+                type="button"
+                onClick={handleToggleResellForm}
+                size="sm"
+                className={`text-xs font-bold rounded-xl w-full sm:w-auto h-9 transition-all ${
+                  isResellFormOpen
+                    ? "bg-[#FAF6F0] text-[#4A2E1B] border border-[#EDE4D5] hover:bg-[#F4ECE1]"
+                    : "bg-indigo-700 text-white hover:bg-indigo-800 shadow-xs"
+                }`}
+              >
               {isResellFormOpen ? (
                 <>
                   <X className="w-4 h-4 mr-1.5" /> {t("sessions.closeEntryForm") || "Close Entry Form"}
@@ -1106,7 +1148,10 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
                 </>
               )}
             </Button>
+            )}
           </div>
+          {openSection === "resale" && (
+            <div className="mt-4">
 
           {/* Inline Expandable Form (No cramped popup modal on mobile!) */}
           {isResellFormOpen && (
@@ -1455,6 +1500,8 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
               </div>
             </>
           )}
+            </div>
+          )}
         </div>
 
         {/* Section 5: Leftover Product Counts (Adari) & Damage */}
@@ -1467,9 +1514,113 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
             {t("sessions.productLeftoversDesc") || "Enter the remaining unsold product quantities and any damaged items. Unsold leftovers cannot exceed total stock available in this session."}
           </p>
 
+          {/* Category-by-Category Leftover Wizard + Review Step */}
+          {(() => {
+            const producedIds = new Set(productionSummary.map((p) => p.productId));
+            const deliveredIds = new Set(supplierDeliveries.map((d) => d.productId));
+            const stockSummary = (session as any)?.availableStockSummary || {};
+            const sessionProducts = products.filter((p) => {
+              if (producedIds.has(p.id) || deliveredIds.has(p.id)) return true;
+              if (stockSummary[p.id] && (stockSummary[p.id].producedQty > 0 || stockSummary[p.id].deliveredQty > 0)) return true;
+              const l = leftovers[p.id];
+              return Boolean(l && (Number(l.quantityRemaining) > 0 || Number(l.damagedQuantity) > 0));
+            });
+
+            const catMap = new Map<string, Product[]>();
+            for (const p of sessionProducts) {
+              const cat = p.category?.type || "OTHER";
+              if (!catMap.has(cat)) catMap.set(cat, []);
+              catMap.get(cat)!.push(p);
+            }
+            const leftoverCategories = Array.from(catMap.entries()).map(([key, items]) => ({ key, items }));
+            const totalSteps = leftoverCategories.length;
+            const safeStep = Math.min(leftoverStep, totalSteps);
+            const isReviewStep = totalSteps === 0 || safeStep >= totalSteps;
+            const activeCategory = !isReviewStep ? leftoverCategories[safeStep] : null;
+            const displayProducts = activeCategory ? activeCategory.items : [];
+
+            const enteredLeftovers = sessionProducts.filter((p) => {
+              const l = leftovers[p.id];
+              return l && (Number(l.quantityRemaining) > 0 || Number(l.damagedQuantity) > 0);
+            });
+
+            return (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#EDE4D5]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {leftoverCategories.map((cat, idx) => (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => setLeftoverStep(idx)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                          !isReviewStep && safeStep === idx
+                            ? "bg-[#4A2E1B] text-white shadow-xs"
+                            : "bg-[#FAF6F0] text-[#8C7361] hover:text-[#2C1B10] border border-[#EDE4D5]"
+                        }`}
+                      >
+                        {cat.key} ({cat.items.length})
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setLeftoverStep(totalSteps)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                        isReviewStep
+                          ? "bg-amber-600 text-white shadow-xs"
+                          : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                      }`}
+                    >
+                      Review ({enteredLeftovers.length})
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {safeStep > 0 && (
+                      <Button type="button" size="sm" variant="outline" onClick={() => setLeftoverStep((s) => Math.max(0, s - 1))}>
+                        Previous
+                      </Button>
+                    )}
+                    {!isReviewStep && (
+                      <Button type="button" size="sm" className="bg-[#4A2E1B] text-white hover:bg-[#3D2314]" onClick={() => setLeftoverStep((s) => Math.min(totalSteps, s + 1))}>
+                        {safeStep + 1 < totalSteps ? "Next Category" : "Review Leftovers"}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {isReviewStep ? (
+                  <div className="space-y-2.5">
+                    {enteredLeftovers.length === 0 ? (
+                      <div className="text-center py-6 text-xs text-[#8C7361] bg-[#FAF6F0] rounded-xl border border-[#EDE4D5]">
+                        No leftovers or damaged items entered for this session.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {enteredLeftovers.map((p) => {
+                          const val = leftovers[p.id];
+                          return (
+                            <div key={p.id} className="bg-[#FAF6F0] p-3.5 rounded-xl border border-[#EDE4D5] flex items-center justify-between gap-2">
+                              <div>
+                                <div className="font-bold text-xs text-[#2C1B10]">{p.name}</div>
+                                <div className="text-[10px] text-[#8C7361]">{p.category?.type || "OTHER"}</div>
+                              </div>
+                              <div className="text-right text-xs font-mono">
+                                <div className="font-bold text-emerald-700">Rem: {Number(val.quantityRemaining) || 0}</div>
+                                {Number(val.damagedQuantity) > 0 && (
+                                  <div className="font-bold text-rose-600">Dmg: {Number(val.damagedQuantity)}</div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
           {/* Mobile Leftovers Touch Cards (< md) */}
           <div className="space-y-3 block md:hidden">
-            {products.map((p) => {
+            {displayProducts.map((p) => {
               const val = leftovers[p.id] || { quantityRemaining: "", damagedQuantity: "", damageReason: "" };
               const availableStockSummary = (session as any)?.availableStockSummary || {};
               const stockInfo = availableStockSummary[p.id];
@@ -1569,7 +1720,7 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F4ECE1]">
-                {products.map((p) => {
+                {displayProducts.map((p) => {
                   const val = leftovers[p.id] || { quantityRemaining: "", damagedQuantity: "", damageReason: "" };
                   const availableStockSummary = (session as any)?.availableStockSummary || {};
                   const stockInfo = availableStockSummary[p.id];
@@ -1635,6 +1786,11 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
               </tbody>
             </table>
           </div>
+                  </>
+                )}
+              </>
+            );
+          })()}
         </div>
 
         {/* Section 6: Notes & Submission Controls */}
