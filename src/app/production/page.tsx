@@ -543,7 +543,7 @@ export default function ProductionPage() {
       {/* Filter Tabs & Shift Selector (Only for Admin & Owner) */}
       {isGlobalAdmin && (
         <>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-[#EDE4D5] pb-3 max-w-full overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-[#EDE4D5] pb-3 max-w-full">
           <div className="relative overflow-hidden flex-1 max-w-full">
             {/* Edge gradient hints on small screens */}
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#FAF7EE] to-transparent z-10 sm:hidden" />
