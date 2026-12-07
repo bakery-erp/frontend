@@ -1518,7 +1518,7 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
           {(() => {
             const catMap = new Map<string, Product[]>();
             for (const p of products) {
-              const cat = (p.category as any)?.name || p.category?.type || "OTHER";
+              const cat = (p.category as any)?.parent?.name || (p.category as any)?.name || p.category?.type || "OTHER";
               if (!catMap.has(cat)) catMap.set(cat, []);
               catMap.get(cat)!.push(p);
             }
