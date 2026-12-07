@@ -1,7 +1,5 @@
 "use client";
 
-import { CollapsibleDateFilter } from "@/components/CollapsibleDateFilter";
-
 import { useEffect, useState, useCallback, useRef } from "react";
 import { api } from "@/lib/axios";
 import { toast } from "sonner";
@@ -323,7 +321,7 @@ export default function ProductConversionsPage() {
             </div>
 
             {/* Filter Tabs: Today and Yesterday */}
-            <div className="relative mb-4">
+            <div className="relative mb-4 overflow-hidden">
                 <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#FAF7EE] to-transparent z-10 sm:hidden" />
                 <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-[#FAF7EE] to-transparent z-10 sm:hidden" />
 
@@ -356,17 +354,41 @@ export default function ProductConversionsPage() {
                         {isOwner ? `All Days (${conversions.length})` : `Yesterday (${yesterdayConversions.length})`}
                     </button>
                     {isOwner && (
-                        <CollapsibleDateFilter
-                            specificDate={specificDate}
-                            fromDate={fromDate}
-                            toDate={toDate}
-                            onSpecificDateChange={setSpecificDate}
-                            onFromDateChange={setFromDate}
-                            onToDateChange={setToDate}
-                            onClear={() => { setSpecificDate(""); setFromDate(""); setToDate(""); }}
-                        />
+                        <button
+                            type="button"
+                            onClick={() => setIsFilterOpen((v) => !v)}
+                            className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
+                                isFilterOpen || specificDate || fromDate || toDate
+                                    ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
+                                    : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
+                            }`}
+                            title="Filter by date"
+                        >
+                            <span>🔍</span> Filter
+                        </button>
                     )}
                 </div>
+                {isOwner && isFilterOpen && (
+                    <div className="mt-3 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
+                            <Input type="date" value={specificDate} onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
+                            <Input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
+                            <Input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <Button type="button" variant="outline" size="sm" className="w-full h-9 text-xs" onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); }}>
+                                Clear Filters
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* History: Desktop Table & Mobile Cards */}
