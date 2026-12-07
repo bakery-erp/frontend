@@ -121,7 +121,9 @@ export default function SuppliersPage() {
   // Record Payment Modal
   const [paymentDelivery, setPaymentDelivery] = useState<SupplierDelivery | null>(null);
   const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentSource, setPaymentSource] = useState<'DAILY_CASH' | 'OWNER'>('DAILY_CASH');
+  const [paymentSource, setPaymentSource] = useState<'DAILY_CASH' | 'OWNER' | 'BOTH'>('DAILY_CASH');
+  const [paymentDailyCashAmount, setPaymentDailyCashAmount] = useState('');
+  const [paymentOwnerAmount, setPaymentOwnerAmount] = useState('');
   const [repaySource, setRepaySource] = useState<'DAILY_CASH' | 'OWNER' | 'BOTH'>('DAILY_CASH');
   const [paymentNotes, setPaymentNotes] = useState('');
   const [isRecordingPayment, setIsRecordingPayment] = useState(false);
@@ -328,6 +330,9 @@ export default function SuppliersPage() {
       await api.post(`/supplier-deliveries/${paymentDelivery.id}/payments`, {
         amount: finalAmount,
         paymentSource,
+        ...(paymentSource === 'BOTH'
+          ? { dailyCashAmount: Number(paymentDailyCashAmount) || 0, ownerAmount: Number(paymentOwnerAmount) || 0 }
+          : {}),
         notes: paymentNotes.trim() || undefined,
       });
 
@@ -1319,9 +1324,43 @@ export default function SuppliersPage() {
 
               <div>
                 <label className="text-xs font-bold text-[#4A2E1B] mb-1.5 block">{t('suppliers.colPaidFrom')}</label>
-                <div className="w-full bg-[#FAF6F0] border border-[#EDE4D5] rounded-xl h-10 px-3 flex items-center text-xs font-bold text-[#2C1B10]">
-                  💵 {t('suppliers.paidSourceDailyCash')}
-                </div>
+                <select
+                  value={paymentSource}
+                  onChange={(e) => setPaymentSource(e.target.value as 'DAILY_CASH' | 'OWNER' | 'BOTH')}
+                  className="w-full bg-[#FAF6F0] border border-[#EDE4D5] rounded-xl h-10 px-3 text-xs font-bold text-[#2C1B10]"
+                >
+                  <option value="DAILY_CASH">💵 {t('suppliers.paidSourceDailyCash')}</option>
+                  <option value="OWNER">🏦 {t('suppliers.sourceOwnerDirect')}</option>
+                  <option value="BOTH">⚖️ Both (Daily Cash + Owner)</option>
+                </select>
+                {paymentSource === 'BOTH' && (
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    <div>
+                      <label className="text-[11px] font-bold text-[#8C7361] mb-1 block">From Daily Cash (ETB)</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={paymentDailyCashAmount}
+                        onChange={(e) => setPaymentDailyCashAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="bg-[#FAF6F0] border-[#EDE4D5] h-10 text-xs font-mono font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-[#8C7361] mb-1 block">From Owner (ETB)</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={paymentOwnerAmount}
+                        onChange={(e) => setPaymentOwnerAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="bg-[#FAF6F0] border-[#EDE4D5] h-10 text-xs font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
