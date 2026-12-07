@@ -13,6 +13,7 @@ import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { format } from "date-fns";
 import { formatEthDate } from "@/lib/ethiopianDate";
+import { CollapsibleDateFilter } from "@/components/CollapsibleDateFilter";
 import { Plus, Trash2, CheckCircle2, XCircle, Clock, AlertTriangle, History, Eye, Package, Wheat, Search, ChevronRight, ChevronDown, ChevronUp, X, Edit, MoreVertical, Flag, Check, Loader2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -686,62 +687,17 @@ export default function ProductionPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsDateFilterOpen((v) => !v)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
-                isDateFilterOpen || specificDate || fromDate || toDate
-                  ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
-                  : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
-              }`}
-              title="Filter by date"
-            >
-              <span>🔍</span> Filter
-            </button>
+            <CollapsibleDateFilter
+              specificDate={specificDate}
+              fromDate={fromDate}
+              toDate={toDate}
+              onSpecificDateChange={(v) => { setSpecificDate(v); setPage(1); }}
+              onFromDateChange={(v) => { setFromDate(v); setPage(1); }}
+              onToDateChange={(v) => { setToDate(v); setPage(1); }}
+              onClear={() => { setSpecificDate(""); setFromDate(""); setToDate(""); setPage(1); }}
+            />
           </div>
         </div>
-        {isDateFilterOpen && (
-          <div className="mb-4 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            <div>
-              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
-              <input
-                type="date"
-                value={specificDate}
-                onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); setPage(1); }}
-                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); setPage(1); }}
-                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
-              <input
-                type="date"
-                value={toDate}
-                onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); setPage(1); }}
-                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
-              />
-            </div>
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full h-9 text-xs"
-                onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); setPage(1); }}
-              >
-                Clear Filters
-              </Button>
-            </div>
-          </div>
-        )}
         </>
       )}
 
