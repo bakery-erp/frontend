@@ -1516,19 +1516,9 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
 
           {/* Category-by-Category Leftover Wizard + Review Step */}
           {(() => {
-            const producedIds = new Set(productionSummary.map((p) => p.productId));
-            const deliveredIds = new Set(supplierDeliveries.map((d) => d.productId));
-            const stockSummary = (session as any)?.availableStockSummary || {};
-            const sessionProducts = products.filter((p) => {
-              if (producedIds.has(p.id) || deliveredIds.has(p.id)) return true;
-              if (stockSummary[p.id] && (stockSummary[p.id].producedQty > 0 || stockSummary[p.id].deliveredQty > 0)) return true;
-              const l = leftovers[p.id];
-              return Boolean(l && (Number(l.quantityRemaining) > 0 || Number(l.damagedQuantity) > 0));
-            });
-
             const catMap = new Map<string, Product[]>();
-            for (const p of sessionProducts) {
-              const cat = p.category?.type || "OTHER";
+            for (const p of products) {
+              const cat = (p.category as any)?.name || p.category?.type || "OTHER";
               if (!catMap.has(cat)) catMap.set(cat, []);
               catMap.get(cat)!.push(p);
             }
@@ -1539,7 +1529,7 @@ export default function SessionClosePage({ params }: { params: Promise<{ id: str
             const activeCategory = !isReviewStep ? leftoverCategories[safeStep] : null;
             const displayProducts = activeCategory ? activeCategory.items : [];
 
-            const enteredLeftovers = sessionProducts.filter((p) => {
+            const enteredLeftovers = products.filter((p) => {
               const l = leftovers[p.id];
               return l && (Number(l.quantityRemaining) > 0 || Number(l.damagedQuantity) > 0);
             });
