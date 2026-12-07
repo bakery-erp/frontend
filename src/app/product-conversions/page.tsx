@@ -323,7 +323,7 @@ export default function ProductConversionsPage() {
             </div>
 
             {/* Filter Tabs: Today and Yesterday */}
-            <div className="relative mb-4 overflow-hidden">
+            <div className="relative mb-4">
                 <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#FAF7EE] to-transparent z-10 sm:hidden" />
                 <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-[#FAF7EE] to-transparent z-10 sm:hidden" />
 

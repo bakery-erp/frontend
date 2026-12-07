@@ -44,7 +44,7 @@ export function CollapsibleDateFilter({
       </button>
 
       {isOpen && (
-        <div className="mt-3 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div className="mt-3 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end w-full min-w-[280px] sm:min-w-[540px] relative z-30">
           <div>
             <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
             <AppDatePicker
