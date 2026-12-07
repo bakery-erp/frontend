@@ -392,7 +392,9 @@ export default function DailySessionsPage() {
                       ? todaySession.label
                       : `Daily Closing — ${formatEthDate(todaySession.date)}${todaySession.endDate && todaySession.endDate !== todaySession.date ? ` → ${formatEthDate(todaySession.endDate)}` : ''}`}
                   </h3>
-                  {todaySession.status === 'OPEN' && (
+                  {todaySession.status === 'OPEN' &&
+                new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) >=
+                  new Date(todaySession.endDate || todaySession.date).toISOString().slice(0, 10) && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       {todaySession.endDate && ethTodayYmd >= new Date(todaySession.endDate).toISOString().slice(0, 10)
@@ -424,7 +426,9 @@ export default function DailySessionsPage() {
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto shrink-0 flex-wrap sm:flex-nowrap">
-              {todaySession.status === 'OPEN' && (
+              {todaySession.status === 'OPEN' &&
+                new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) >=
+                  new Date(todaySession.endDate || todaySession.date).toISOString().slice(0, 10) && (
                 <Button
                   size="sm"
                   onClick={() => router.push(`/daily-sessions/${todaySession.id}/close?mode=edit`)}
@@ -830,7 +834,9 @@ export default function DailySessionsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                      {sess.status === 'OPEN' && (
+                      {sess.status === 'OPEN' &&
+                        new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) >=
+                          new Date(sess.endDate || sess.date).toISOString().slice(0, 10) && (
                         <Button
                           size="sm"
                           className="bg-rose-700 text-white hover:bg-rose-800 font-bold rounded-xl text-xs shadow-xs"
