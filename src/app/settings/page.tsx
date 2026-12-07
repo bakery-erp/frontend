@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import DashboardLayout from '@/components/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useDateSettings, CalendarType } from '@/context/DateSettingsContext';
@@ -65,27 +66,27 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7EE] p-4 sm:p-6 lg:p-8">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <DashboardLayout>
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-8">
         {/* Header */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBCC] shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#E87A18]/10 to-transparent rounded-full blur-2xl pointer-events-none" />
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-[#EADBCC] shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 bg-gradient-to-br from-[#E87A18]/10 to-transparent rounded-full blur-2xl pointer-events-none" />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#4A2E1B] flex items-center justify-center text-[#E87A18] shadow-md shadow-[#4A2E1B]/20">
-                <Settings className="w-7 h-7 animate-spin-slow" />
+            <div className="flex items-start sm:items-center gap-3 sm:gap-4">
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#4A2E1B] flex items-center justify-center text-[#E87A18] shadow-md shadow-[#4A2E1B]/20 shrink-0">
+                <Settings className="w-5 h-5 sm:w-7 sm:h-7" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-[#4A2E1B] tracking-tight">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#4A2E1B] tracking-tight">
                     Owner Settings
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E87A18]/15 text-[#E87A18] border border-[#E87A18]/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#E87A18]/15 text-[#E87A18] border border-[#E87A18]/30">
                     Executive
                   </span>
                 </div>
-                <p className="text-sm text-[#8C7361] mt-1">
+                <p className="text-xs sm:text-sm text-[#8C7361] mt-1">
                   {t("settings.subtitle")}
                 </p>
               </div>
@@ -95,9 +96,9 @@ export default function SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={isSaving || selectedType === calendarType}
-                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm shadow-md transition-all duration-200 ${
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl font-bold text-sm shadow-md transition-all duration-200 shrink-0 ${
                   selectedType !== calendarType
-                    ? 'bg-[#E87A18] hover:bg-[#d66d12] text-white hover:scale-105 active:scale-95 shadow-[#E87A18]/25'
+                    ? 'bg-[#E87A18] hover:bg-[#d66d12] text-white active:scale-95 shadow-[#E87A18]/25'
                     : 'bg-zinc-100 text-zinc-400 cursor-not-allowed shadow-none'
                 }`}
               >
@@ -298,6 +299,6 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
