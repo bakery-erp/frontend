@@ -94,7 +94,9 @@ function NewDeliveryContent() {
 
   // Step 3: Payment & Summary
   const [deliveryDate, setDeliveryDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [paymentSource, setPaymentSource] = useState<'DAILY_CASH' | 'OWNER'>('DAILY_CASH');
+  const [paymentSource, setPaymentSource] = useState<'DAILY_CASH' | 'OWNER' | 'BOTH'>('DAILY_CASH');
+  const [dailyCashAmount, setDailyCashAmount] = useState('');
+  const [ownerAmount, setOwnerAmount] = useState('');
   const [amountPaidNow, setAmountPaidNow] = useState<string>('');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -280,6 +282,9 @@ function NewDeliveryContent() {
       await api.post('/supplier-deliveries', {
         supplierId,
         paymentSource: isCashier ? 'DAILY_CASH' : paymentSource,
+        ...(paymentSource === 'BOTH' && !isCashier
+          ? { dailyCashAmount: Number(dailyCashAmount) || 0, ownerAmount: Number(ownerAmount) || 0 }
+          : {}),
         isPaid: numPaidNow >= totalCost && totalCost > 0,
         amountPaidNow: numPaidNow,
         notes: notes.trim() || undefined,
@@ -1055,7 +1060,7 @@ function NewDeliveryContent() {
                     <label className="text-xs font-extrabold text-[#2C1B10] block mb-1.5 uppercase">
                       {t('suppliers.paymentSourceLabel')} *
                     </label>
-                    <div className="grid grid-cols-2 gap-2 h-11">
+                    <div className="grid grid-cols-3 gap-2 h-11">
                       <button
                         type="button"
                         onClick={() => setPaymentSource('DAILY_CASH')}
@@ -1078,7 +1083,46 @@ function NewDeliveryContent() {
                       >
                         🏦 {t('suppliers.sourceOwnerDirect')}
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentSource('BOTH')}
+                        className={`rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                          paymentSource === 'BOTH'
+                            ? 'bg-[#4A2E1B] text-white border-[#4A2E1B] shadow-xs'
+                            : 'bg-[#FAF6F0]/50 text-[#8C7361] border-[#EDE4D5] hover:bg-[#FAF6F0]'
+                        }`}
+                      >
+                        ⚖️ Both
+                      </button>
                     </div>
+                    {paymentSource === 'BOTH' && (
+                      <div className="grid grid-cols-2 gap-3 mt-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Daily Cash (ETB)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={dailyCashAmount}
+                            onChange={(e) => setDailyCashAmount(e.target.value)}
+                            placeholder="0.00"
+                            className="w-full h-10 px-3 rounded-xl border border-[#EDE4D5] bg-white text-sm font-mono font-bold text-[#2C1B10]"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Owner (ETB)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={ownerAmount}
+                            onChange={(e) => setOwnerAmount(e.target.value)}
+                            placeholder="0.00"
+                            className="w-full h-10 px-3 rounded-xl border border-[#EDE4D5] bg-white text-sm font-mono font-bold text-[#2C1B10]"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
