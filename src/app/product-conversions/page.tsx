@@ -245,6 +245,12 @@ export default function ProductConversionsPage() {
         return () => clearTimeout(timer);
     }, [filterTab]);
 
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [specificDate, setSpecificDate] = useState("");
+    const [fromDate, setFromDate] = useState("");
+    const [toDate, setToDate] = useState("");
+    const isOwner = user?.role === "OWNER";
+
     const ethNow = new Date(Date.now() + 3 * 3600 * 1000);
     const todayYmd = ethNow.toISOString().slice(0, 10);
     const yesterdayYmd = new Date(ethNow.getTime() - 24 * 3600 * 1000).toISOString().slice(0, 10);
@@ -268,9 +274,19 @@ export default function ProductConversionsPage() {
     const todayConversions = conversions.filter((c) => isToday(c.createdAt));
     const yesterdayConversions = conversions.filter((c) => isYesterday(c.createdAt));
 
-    const displayedConversions = filterTab === "TODAY"
+    const baseConversions = filterTab === "TODAY"
         ? todayConversions
+        : isOwner
+        ? conversions
         : yesterdayConversions;
+
+    const displayedConversions = baseConversions.filter((c) => {
+        const ymd = (c.createdAt || "").slice(0, 10);
+        if (specificDate && ymd !== specificDate) return false;
+        if (fromDate && ymd < fromDate) return false;
+        if (toDate && ymd > toDate) return false;
+        return true;
+    });
 
     const selectedProd = products.find((p) => p.id === fromProductId);
     const selectedStock = fromProductId ? sessionStockSummary[fromProductId] : undefined;
@@ -335,9 +351,44 @@ export default function ProductConversionsPage() {
                         }`}
                     >
                         <History className="w-3.5 h-3.5" />
-                        Yesterday ({yesterdayConversions.length})
+                        {isOwner ? `All Days (${conversions.length})` : `Yesterday (${yesterdayConversions.length})`}
                     </button>
+                    {isOwner && (
+                        <button
+                            type="button"
+                            onClick={() => setIsFilterOpen((v) => !v)}
+                            className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
+                                isFilterOpen || specificDate || fromDate || toDate
+                                    ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
+                                    : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
+                            }`}
+                            title="Filter by date"
+                        >
+                            <span>🔍</span> Filter
+                        </button>
+                    )}
                 </div>
+                {isOwner && isFilterOpen && (
+                    <div className="mt-3 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
+                            <Input type="date" value={specificDate} onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
+                            <Input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
+                            <Input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); }} className="h-9 text-xs" />
+                        </div>
+                        <div>
+                            <Button type="button" variant="outline" size="sm" className="w-full h-9 text-xs" onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); }}>
+                                Clear Filters
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* History: Desktop Table & Mobile Cards */}

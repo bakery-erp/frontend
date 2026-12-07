@@ -91,6 +91,10 @@ export default function ProductionPage() {
   const pendingLastBatchIdRef = useRef<string | null>(savedState?.lastBatchId ?? null);
   const pendingNextBatchIdRef = useRef<string | null>(savedState?.nextBatchId ?? null);
   const [highlightedBatchId, setHighlightedBatchId] = useState<string | null>(null);
+  const [isDateFilterOpen, setIsDateFilterOpen] = useState(false);
+  const [specificDate, setSpecificDate] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [page, setPage] = useState<number>(1);
   const [accumulatedBatches, setAccumulatedBatches] = useState<ProductionBatch[]>([]);
 
@@ -249,6 +253,9 @@ export default function ProductionPage() {
       else if (user?.role === "OWNER" && filterTab === "UNSEEN") params.append("seen", "UNSEEN");
       else if (user?.role === "OWNER" && filterTab === "FLAGGED") params.append("seen", "FLAGGED");
       if (shiftFilter !== "ALL") params.append("shift", shiftFilter);
+      if (specificDate) params.append("date", specificDate);
+      if (fromDate) params.append("from", fromDate);
+      if (toDate) params.append("to", toDate);
       if (roleFilter !== "ALL") params.append("role", roleFilter);
     } else {
       params.append("date", workerTab === "TODAY" ? todayYmd : yesterdayYmd);
@@ -529,11 +536,69 @@ export default function ProductionPage() {
               {workerCounts?.yesterday ?? 0}
             </span>
           </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDateFilterOpen((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                isDateFilterOpen || specificDate || fromDate || toDate
+                  ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
+                  : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
+              }`}
+              title="Filter by date"
+            >
+              <span>🔍</span> Filter
+            </button>
+          </div>
         </div>
+        {isDateFilterOpen && (
+          <div className="mb-4 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
+              <input
+                type="date"
+                value={specificDate}
+                onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full h-9 text-xs"
+                onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); setPage(1); }}
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {/* Filter Tabs & Shift Selector (Only for Admin & Owner) */}
       {isGlobalAdmin && (
+        <>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-[#EDE4D5] pb-3 max-w-full overflow-hidden">
           <div className="relative overflow-hidden flex-1 max-w-full">
             {/* Edge gradient hints on small screens */}
@@ -677,7 +742,64 @@ export default function ProductionPage() {
               </button>
             </div>
           </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDateFilterOpen((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                isDateFilterOpen || specificDate || fromDate || toDate
+                  ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
+                  : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
+              }`}
+              title="Filter by date"
+            >
+              <span>🔍</span> Filter
+            </button>
+          </div>
         </div>
+        {isDateFilterOpen && (
+          <div className="mb-4 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
+              <input
+                type="date"
+                value={specificDate}
+                onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full h-9 text-xs"
+                onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); setPage(1); }}
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {/* ── Mobile Card List (block on < md) ── */}
@@ -1292,7 +1414,64 @@ export default function ProductionPage() {
               <span>{t('common.showLess') || "Show Less"}</span>
             </Button>
           )}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDateFilterOpen((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                isDateFilterOpen || specificDate || fromDate || toDate
+                  ? "bg-[#4A2E1B] text-white border-[#4A2E1B]"
+                  : "bg-white text-[#4A2E1B] border-[#EDE4D5] hover:bg-[#FAF6F0]"
+              }`}
+              title="Filter by date"
+            >
+              <span>🔍</span> Filter
+            </button>
+          </div>
         </div>
+        {isDateFilterOpen && (
+          <div className="mb-4 p-3.5 bg-white border border-[#EDE4D5] rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">Specific Date</label>
+              <input
+                type="date"
+                value={specificDate}
+                onChange={(e) => { setSpecificDate(e.target.value); setFromDate(""); setToDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">From Date</label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => { setFromDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#8C7361] block mb-1">To Date</label>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => { setToDate(e.target.value); setSpecificDate(""); setPage(1); }}
+                className="w-full h-9 px-3 rounded-xl border border-[#EDE4D5] bg-[#FAF6F0]/50 text-xs font-medium text-[#2C1B10]"
+              />
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full h-9 text-xs"
+                onClick={() => { setSpecificDate(""); setFromDate(""); setToDate(""); setPage(1); }}
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {/* FLAG CLARIFICATION DIALOG */}
